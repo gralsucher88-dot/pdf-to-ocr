@@ -58,10 +58,6 @@ st.markdown("""
 st.title("📄 PDF OCR")
 st.caption("Konvertiere gescannte PDFs in durchsuchbare Dokumente")
 
-# Easter Egg
-with st.expander("ℹ️", expanded=False):
-    st.caption("Vgl. Hegel, G. W. F.: *Phänomenologie des Geistes*. In: *Gesammelte Werke*, Bd. 9, hrsg. von Wolfgang Bonsiepen und Reinhard Heede. Hamburg: Meiner 1980, S. 10 (Vorrede).")
-
 st.divider()
 
 # File uploader
