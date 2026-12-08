@@ -49,7 +49,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 st.title("📄 PDF OCR")
-st.caption("Verwandle gescannte PDFs in durchsuchbare Dokumente – clean & modern")
+st.caption("Verwandle gescannte PDFs in durchsuchbare Dokumente")
 
 st.divider()
 
@@ -76,7 +76,7 @@ with st.expander("⚙️ Einstellungen", expanded=False):
         extract_text = st.checkbox("Text extrahieren", value=True)
         optimize = st.selectbox("Optimierung", [1, 0, 2, 3], index=0, help="0 = keine, 3 = maximal")
 
-process_btn = st.button("🚀 OCR starten", use_container_width=True, type="primary", disabled=not uploaded_files)
+process_btn = st.button("OCR starten", use_container_width=True, type="primary", disabled=not uploaded_files)
 
 if process_btn and uploaded_files:
     progress_bar = st.progress(0)
@@ -104,6 +104,7 @@ if process_btn and uploaded_files:
                 "--language", lang,
                 "--optimize", str(optimize),
                 "--output-type", "pdf",
+                "--tagged-pdf-mode", "ignore",
             ]
             if force:
                 cmd.append("--force-ocr")
@@ -128,6 +129,7 @@ if process_btn and uploaded_files:
                         "--language", lang,
                         "--sidecar", str(text_path),
                         "--output-type", "none",
+                        "--tagged-pdf-mode", "ignore",
                     ]
                     if force:
                         sidecar_cmd.insert(1, "--force-ocr")
@@ -218,4 +220,4 @@ elif not uploaded_files:
     st.info("⬆️ Lade eine oder mehrere PDF-Dateien hoch, um zu starten.")
 
 st.divider()
-st.caption("Powered by ocrmypdf + Tesseract • Clean & Modern UI")
+st.caption("Powered by ocrmypdf + Tesseract")
