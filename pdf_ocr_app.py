@@ -60,10 +60,7 @@ st.caption("Konvertiere gescannte PDFs in durchsuchbare Dokumente")
 
 # Subtle process image placeholder (only shown during processing)
 image_placeholder = st.empty()
-
-# Easter Egg – only visible when clicked
-with st.expander("🌱", expanded=False):
-    st.caption("Vgl. Hegel, G. W. F.: *Phänomenologie des Geistes*. In: *Gesammelte Werke*, Bd. 9, hrsg. von Wolfgang Bonsiepen und Reinhard Heede. Hamburg: Meiner 1980, S. 10 (Vorrede).")
+citation_placeholder = st.empty()
 
 st.divider()
 
@@ -119,6 +116,11 @@ if process_btn and uploaded_files:
                 stage_counter = (stage_counter + 1) % len(stages)
                 last_switch = time.time()
             image_placeholder.image(stages[stage_counter], width=80)
+            
+            # Show clickable citation only during processing
+            with citation_placeholder.container():
+                with st.expander("ℹ️", expanded=False):
+                    st.caption("Vgl. Hegel, G. W. F.: *Phänomenologie des Geistes*. In: *Gesammelte Werke*, Bd. 9, hrsg. von Wolfgang Bonsiepen und Reinhard Heede. Hamburg: Meiner 1980, S. 10 (Vorrede).")
             
             status_text.info(f"Verarbeite **{uploaded.name}** ({idx+1}/{total}) — {percent}%")
             time_text.caption(f"Vergangene Zeit: {int(elapsed)}s")
@@ -189,7 +191,8 @@ if process_btn and uploaded_files:
         progress_bar.empty()
         status_text.empty()
         time_text.success(f"Fertig in {total_time} Sekunden")
-        image_placeholder.empty()  # Hide image after processing
+        image_placeholder.empty()
+        citation_placeholder.empty()
         
         # Show results
         st.subheader("Ergebnisse")
