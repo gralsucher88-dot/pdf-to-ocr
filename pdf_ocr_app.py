@@ -2,7 +2,7 @@
 """
 PDF OCR – Moderne Benutzeroberfläche
 =====================================
-Clean & modernes Streamlit-Frontend für OCR auf PDF-Dateien.
+Streamlit-Frontend für OCR auf PDF-Dateien.
 """
 
 import streamlit as st
@@ -14,7 +14,7 @@ import shutil
 import zipfile
 from datetime import datetime
 
-# Page config – clean & modern
+# Page config
 st.set_page_config(
     page_title="PDF OCR",
     page_icon="📄",
@@ -58,9 +58,9 @@ st.markdown("""
 st.title("📄 PDF OCR")
 st.caption("Konvertiere gescannte PDFs in durchsuchbare Dokumente")
 
-# Subtle process symbols at the top (only during processing)
-image_placeholder = st.empty()
-citation_placeholder = st.empty()
+# Easter Egg
+with st.expander("ℹ️", expanded=False):
+    st.caption("Vgl. Hegel, G. W. F.: *Phänomenologie des Geistes*. In: *Gesammelte Werke*, Bd. 9, hrsg. von Wolfgang Bonsiepen und Reinhard Heede. Hamburg: Meiner 1980, S. 10 (Vorrede).")
 
 st.divider()
 
@@ -102,25 +102,10 @@ if process_btn and uploaded_files:
     
     try:
         total = len(uploaded_files)
-        stages = ["stage_seed.jpg", "stage_plant.jpg", "stage_fruit.jpg", "stage_cycle.jpg"]
-        stage_counter = 0
-        last_switch = time.time()
-        
         for idx, uploaded in enumerate(uploaded_files):
             file_start = time.time()
             elapsed = time.time() - start_time
             percent = int((idx / total) * 100)
-            
-            # Switch symbols every 1.5 seconds, placed subtly at the top
-            if time.time() - last_switch >= 1.5:
-                stage_counter = (stage_counter + 1) % len(stages)
-                last_switch = time.time()
-            image_placeholder.image(stages[stage_counter], width=70)
-            
-            # Citation only during processing
-            with citation_placeholder.container():
-                with st.expander("ℹ️", expanded=False):
-                    st.caption("Vgl. Hegel, G. W. F.: *Phänomenologie des Geistes*. In: *Gesammelte Werke*, Bd. 9, hrsg. von Wolfgang Bonsiepen und Reinhard Heede. Hamburg: Meiner 1980, S. 10 (Vorrede).")
             
             status_text.info(f"Verarbeite **{uploaded.name}** ({idx+1}/{total}) — {percent}%")
             time_text.caption(f"Vergangene Zeit: {int(elapsed)}s")
