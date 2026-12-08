@@ -191,8 +191,6 @@ if process_btn and uploaded_files:
         progress_bar.empty()
         status_text.empty()
         time_text.success(f"Fertig in {total_time} Sekunden")
-        image_placeholder.empty()
-        citation_placeholder.empty()
         
         # Show results
         st.subheader("Ergebnisse")
