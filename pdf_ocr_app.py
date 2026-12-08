@@ -22,21 +22,24 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# Custom CSS for extra clean look
+# Custom CSS – HHU Farben (Blau #006AB3 + Weiß)
 st.markdown("""
 <style>
     .main {
-        background-color: #f8f9fa;
+        background-color: #ffffff;
+    }
+    .stApp {
+        background-color: #f0f7fc;
     }
     .stButton>button {
         border-radius: 12px;
         height: 3em;
         font-weight: 600;
-        background-color: #2563eb;
+        background-color: #006AB3;
         color: white;
     }
     .stButton>button:hover {
-        background-color: #1d4ed8;
+        background-color: #005a9a;
     }
     .uploadedFile {
         border-radius: 10px;
@@ -44,12 +47,23 @@ st.markdown("""
     h1 {
         font-weight: 700;
         letter-spacing: -0.5px;
+        color: #006AB3;
+    }
+    .stCaption {
+        color: #006AB3;
     }
 </style>
 """, unsafe_allow_html=True)
 
 st.title("📄 PDF OCR")
-st.caption("Verwandle gescannte PDFs in durchsuchbare Dokumente")
+st.caption("Konvertiere gescannte PDFs in durchsuchbare Dokumente")
+
+# Hegel's Prozess-Metapher als Symbol
+st.image("hegel_prozess.jpg", width=180)
+
+# Easter Egg
+with st.expander("🌱", expanded=False):
+    st.caption("„Die Knospe verschwindet in dem Hervorbrechen der Blüte …“  \n*(Hegel, Phänomenologie des Geistes)*")
 
 st.divider()
 
@@ -79,17 +93,26 @@ with st.expander("⚙️ Einstellungen", expanded=False):
 process_btn = st.button("OCR starten", use_container_width=True, type="primary", disabled=not uploaded_files)
 
 if process_btn and uploaded_files:
+    import time
+    
     progress_bar = st.progress(0)
     status_text = st.empty()
+    time_text = st.empty()
     
     results = []
     temp_dir = tempfile.mkdtemp()
+    start_time = time.time()
     
     try:
         total = len(uploaded_files)
         for idx, uploaded in enumerate(uploaded_files):
-            status_text.info(f"Verarbeite **{uploaded.name}** ({idx+1}/{total})...")
-            progress_bar.progress((idx) / total)
+            file_start = time.time()
+            elapsed = time.time() - start_time
+            percent = int((idx / total) * 100)
+            
+            status_text.info(f"Verarbeite **{uploaded.name}** ({idx+1}/{total}) — {percent}%")
+            time_text.caption(f"Vergangene Zeit: {int(elapsed)}s")
+            progress_bar.progress(idx / total)
             
             # Save uploaded file
             input_path = Path(temp_dir) / uploaded.name
@@ -152,8 +175,10 @@ if process_btn and uploaded_files:
             
             progress_bar.progress((idx + 1) / total)
         
+        total_time = int(time.time() - start_time)
         progress_bar.empty()
         status_text.empty()
+        time_text.success(f"Fertig in {total_time} Sekunden")
         
         # Show results
         st.subheader("Ergebnisse")
@@ -162,25 +187,9 @@ if process_btn and uploaded_files:
         failed = [r for r in results if not r["success"]]
         
         if successful:
-            # Create ZIP with all results
-            zip_path = Path(temp_dir) / f"ocr_ergebnisse_{datetime.now().strftime('%Y%m%d_%H%M%S')}.zip"
-            with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
-                for r in successful:
-                    zf.write(r["ocr_pdf"], r["ocr_pdf"].name)
-                    if "text" in r:
-                        zf.write(r["text"], r["text"].name)
+            st.subheader("Einzelne Dateien")
             
-            st.download_button(
-                label="📦 Alle Ergebnisse als ZIP herunterladen",
-                data=zip_path.read_bytes(),
-                file_name=zip_path.name,
-                mime="application/zip",
-                use_container_width=True
-            )
-            
-            st.divider()
-            
-            # Individual downloads
+            # Individual downloads first
             for r in successful:
                 with st.container():
                     st.markdown(f"**{r['name']}**")
@@ -203,6 +212,23 @@ if process_btn and uploaded_files:
                                 key=f"txt_{r['name']}"
                             )
                     st.divider()
+            
+            # ZIP as optional secondary option
+            with st.expander("📦 Alle Ergebnisse als ZIP herunterladen"):
+                zip_path = Path(temp_dir) / f"ocr_ergebnisse_{datetime.now().strftime('%Y%m%d_%H%M%S')}.zip"
+                with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
+                    for r in successful:
+                        zf.write(r["ocr_pdf"], r["ocr_pdf"].name)
+                        if "text" in r:
+                            zf.write(r["text"], r["text"].name)
+                
+                st.download_button(
+                    label="ZIP herunterladen",
+                    data=zip_path.read_bytes(),
+                    file_name=zip_path.name,
+                    mime="application/zip",
+                    use_container_width=True
+                )
         
         if failed:
             st.warning(f"{len(failed)} Datei(en) fehlgeschlagen")
