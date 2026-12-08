@@ -58,7 +58,7 @@ st.markdown("""
 st.title("📄 PDF OCR")
 st.caption("Konvertiere gescannte PDFs in durchsuchbare Dokumente")
 
-# Subtle process image placeholder (only shown during processing)
+# Subtle process symbols at the top (only during processing)
 image_placeholder = st.empty()
 citation_placeholder = st.empty()
 
@@ -111,13 +111,13 @@ if process_btn and uploaded_files:
             elapsed = time.time() - start_time
             percent = int((idx / total) * 100)
             
-            # Switch image every 1.5 seconds
+            # Switch symbols every 1.5 seconds, placed subtly at the top
             if time.time() - last_switch >= 1.5:
                 stage_counter = (stage_counter + 1) % len(stages)
                 last_switch = time.time()
-            image_placeholder.image(stages[stage_counter], width=80)
+            image_placeholder.image(stages[stage_counter], width=70)
             
-            # Show clickable citation only during processing
+            # Citation only during processing
             with citation_placeholder.container():
                 with st.expander("ℹ️", expanded=False):
                     st.caption("Vgl. Hegel, G. W. F.: *Phänomenologie des Geistes*. In: *Gesammelte Werke*, Bd. 9, hrsg. von Wolfgang Bonsiepen und Reinhard Heede. Hamburg: Meiner 1980, S. 10 (Vorrede).")
