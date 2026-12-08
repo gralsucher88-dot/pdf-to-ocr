@@ -58,8 +58,9 @@ st.markdown("""
 st.title("📄 PDF OCR")
 st.caption("Konvertiere gescannte PDFs in durchsuchbare Dokumente")
 
-# Hegel's Prozess-Metapher als Symbol
-st.image("hegel_prozess.jpg", width=180)
+# Placeholder for dynamic Hegel image
+image_placeholder = st.empty()
+image_placeholder.image("stage_cycle.jpg", width=200)
 
 # Easter Egg
 with st.expander("🌱", expanded=False):
@@ -105,10 +106,16 @@ if process_btn and uploaded_files:
     
     try:
         total = len(uploaded_files)
+        stages = ["stage_seed.jpg", "stage_plant.jpg", "stage_fruit.jpg", "stage_cycle.jpg"]
+        
         for idx, uploaded in enumerate(uploaded_files):
             file_start = time.time()
             elapsed = time.time() - start_time
             percent = int((idx / total) * 100)
+            
+            # Change image based on progress
+            stage_idx = min(int((idx / total) * len(stages)), len(stages) - 1)
+            image_placeholder.image(stages[stage_idx], width=200)
             
             status_text.info(f"Verarbeite **{uploaded.name}** ({idx+1}/{total}) — {percent}%")
             time_text.caption(f"Vergangene Zeit: {int(elapsed)}s")
@@ -179,6 +186,7 @@ if process_btn and uploaded_files:
         progress_bar.empty()
         status_text.empty()
         time_text.success(f"Fertig in {total_time} Sekunden")
+        image_placeholder.image("stage_cycle.jpg", width=200)
         
         # Show results
         st.subheader("Ergebnisse")
